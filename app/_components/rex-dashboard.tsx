@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type Priority = "low" | "medium" | "high";
@@ -451,6 +452,12 @@ export function RexDashboard() {
           <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold leading-tight sm:text-4xl">Hi there, Bonnie! Rex is online.</h1>
             <div className="flex items-center gap-3">
+              <Link
+                href="/text-to-speech"
+                className="rounded-full border border-slate-500/70 bg-slate-900/75 px-4 py-2 text-sm font-semibold hover:bg-slate-800/80"
+              >
+                Text to Speech
+              </Link>
               <button
                 type="button"
                 onClick={startListening}
