@@ -33,13 +33,14 @@ export function TextToSpeechStudio() {
   const [pitch, setPitch] = useState(1);
   const [volume, setVolume] = useState(1);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [status, setStatus] = useState("Ready");
+  const [status, setStatus] = useState(
+    typeof window !== "undefined" && "speechSynthesis" in window
+      ? "Ready"
+      : "Speech synthesis is not supported in this browser.",
+  );
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setStatus("Speech synthesis is not supported in this browser.");
-      return;
-    }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
 
     const loadVoices = () => {
       const available = window.speechSynthesis.getVoices();
@@ -141,16 +142,43 @@ export function TextToSpeechStudio() {
 
   const readFileToText = async (file: File) => {
     const lower = file.name.toLowerCase();
-    const allowed = [".txt", ".md", ".csv", ".json", ".log"];
+    const allowed = [
+      ".pdf",
+      ".doc",
+      ".docx",
+      ".txt",
+      ".md",
+      ".csv",
+      ".json",
+      ".log",
+    ];
     const valid = allowed.some((ext) => lower.endsWith(ext));
 
     if (!valid) {
-      setStatus("Upload a text-based document: .txt, .md, .csv, .json, or .log");
+      setStatus("Upload: .pdf, .doc, .docx, .txt, .md, .csv, .json, or .log");
       return;
     }
 
-    const content = await file.text();
-    setText(content);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    setStatus(`Processing ${file.name}...`);
+
+    const response = await fetch("/api/extract-text", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({ error: "Upload failed" }))) as {
+        error?: string;
+      };
+      setStatus(payload.error ?? "Could not process file.");
+      return;
+    }
+
+    const payload = (await response.json()) as { text: string };
+    setText(payload.text);
     setStatus(`Loaded ${file.name}`);
   };
 
@@ -196,7 +224,7 @@ export function TextToSpeechStudio() {
                 Load Document
                 <input
                   type="file"
-                  accept=".txt,.md,.csv,.json,.log,text/plain"
+                  accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.log,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0];

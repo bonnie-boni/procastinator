@@ -156,6 +156,7 @@ export function RexDashboard() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadTasks();
     void loadPreferences();
   }, [loadPreferences, loadTasks]);
@@ -433,12 +434,12 @@ export function RexDashboard() {
           <p className="mt-3 text-slate-300">
             Sign in with Google to sync tasks across devices and enable email reminders.
           </p>
-          <a
+          <Link
             href="/api/auth/signin/google"
             className="mt-7 inline-flex items-center rounded-full bg-slate-300 px-6 py-3 font-semibold text-slate-900 transition hover:bg-slate-100"
           >
             Continue with Google
-          </a>
+          </Link>
         </section>
       </main>
     );
